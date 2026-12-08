@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # static musl binaries, linked with the rust-lld that ships with Rust (no C toolchain needed)
+  CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+  CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABI_LINKER: rust-lld
+  CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS: -C link-self-contained=yes -C linker-flavor=ld.lld
+  CARGO_TARGET_ARMV7_UNKNOWN_LINUX_MUSLEABI_RUSTFLAGS: -C link-self-contained=yes -C linker-flavor=ld.lld
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl,armv7-unknown-linux-musleabi
+          rustup default stable
+          rustc --version
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Build (x86_64, static)
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+
+      - name: Build (armv7, static, for the set-top box)
+        run: cargo build --release --locked --target armv7-unknown-linux-musleabi
+
+      # Integration tests start the binary in development mode on 127.0.0.1:18088-18091.
+      # They run as a normal user: the passive-listener and LAN-scan checks then verify the
+      # clean fallback; the root-only parts (and tests/bug01_neigh.sh) are run by hand.
+      - name: Integration tests
+        run: |
+          BIN=target/x86_64-unknown-linux-musl/release/lanscan-web
+          for t in it_web it_phase2 it_phase3 it_phase31 it_phase32 it_phase33 it_phase34 it_phase35 it_phase36; do
+            echo "::group::$t"
+            timeout 600 python3 -I tests/$t.py "$BIN"
+            echo "::endgroup::"
+          done
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: lanscan-web-${{ github.sha }}
+          path: |
+            target/x86_64-unknown-linux-musl/release/lanscan-web
+            target/armv7-unknown-linux-musleabi/release/lanscan-web
+          if-no-files-found: error

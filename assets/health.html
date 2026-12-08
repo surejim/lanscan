@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{CSRF}}">
+<title>{{t:hl.page_title}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/i18n.js?lang={{LANG}}&amp;v={{VERSION}}" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body data-page="health" data-dev="{{DEV}}" data-lang="{{LANG}}">
+<div class="topbar">
+  <h1>{{t:hl.h1}}</h1>
+  <div>
+    <a class="btn gray" href="/">{{t:nav.home}}</a>
+    <a class="btn gray" href="/settings">{{t:nav.settings}}</a>
+    {{LANGSEL}}
+    <button class="btn gray" id="logout" type="button">{{t:nav.logout}}</button>
+  </div>
+</div>
+<div class="sub" id="sub">{{t:common.loading}}</div>
+<!-- 0.3.5 (F15.2): one line saying whether everything is fine; each problem links to its section -->
+<div class="hsum" id="h-summary" role="status" aria-live="polite"></div>
+<div class="banner hidden" id="bn-slow"></div>
+<div class="banner hidden" id="bn-passive"></div>
+<div class="banner hidden" id="bn-scandet"></div>
+
+<div class="cards">
+  <div class="card"><div class="num green" id="h-rss">-</div><div class="lbl">{{t:hl.card_rss}}</div></div>
+  <div class="card"><div class="num blue" id="h-scan">-</div><div class="lbl">{{t:hl.card_scan}}</div></div>
+  <div class="card"><div class="num yellow" id="h-svc">-</div><div class="lbl">{{t:hl.card_svc}}</div></div>
+  <div class="card"><div class="num" id="h-disk">-</div><div class="lbl">{{t:hl.card_disk}}</div></div>
+</div>
+
+<section id="sec-svc">
+  <h2>{{t:hl.svc}} <span class="hint">{{t:hl.svc_hint}}</span></h2>
+  <div class="tbl"><table><thead><tr><th>{{t:hl.col_svc}}</th><th>{{t:col.state}}</th><th>{{t:hl.col_detail}}</th><th>{{t:hl.col_restarts}}</th></tr></thead><tbody id="svc-body"></tbody></table></div>
+</section>
+
+<section id="sec-top">
+  <h2>{{t:hl.top}} <span class="hint">{{t:hl.top_hint}}</span> <button class="btn sm gray" id="top-refresh" type="button">{{t:common.refresh}}</button></h2>
+  <div class="tbl"><table><thead><tr><th>PID</th><th>{{t:hl.col_proc}}</th><th>CPU</th><th>{{t:hl.col_rss}}</th></tr></thead><tbody id="top-body"></tbody></table></div>
+</section>
+
+<section id="sec-disk">
+  <h2>{{t:hl.disk}} <span class="hint" id="disk-hint"></span></h2>
+  <div class="tbl"><table><thead><tr><th>{{t:hl.col_mount}}</th><th>{{t:hl.col_used}}</th><th>{{t:hl.col_total}}</th><th>{{t:hl.col_pct}}</th></tr></thead><tbody id="disk-body"></tbody></table></div>
+</section>
+
+<section id="sec-self">
+  <h2>{{t:hl.self}} <span class="hint">{{t:hl.self_hint}}</span></h2>
+  <div class="mgrid">
+    <div class="mcell"><div class="cap">🧠 {{t:hl.ch_rss}}</div><canvas class="mchart" id="ch-rss"></canvas></div>
+    <div class="mcell"><div class="cap">⏱ {{t:hl.ch_scan}}</div><canvas class="mchart" id="ch-scan"></canvas></div>
+    <div class="mcell"><div class="cap">🔌 {{t:hl.ch_conn}}</div><canvas class="mchart" id="ch-conn"></canvas></div>
+  </div>
+</section>
+
+<section id="sec-ap">
+  <h2>{{t:hl.ap}} <span class="hint">{{t:hl.ap_hint}}</span></h2>
+  <div class="tbl"><table><tbody id="ap-body"></tbody></table></div>
+</section>
+
+<section class="fold" id="fold-boots">
+  <h2><button class="fold-head" type="button" aria-expanded="false" aria-controls="boots-wrap"><span class="fold-arrow" aria-hidden="true">▸</span> {{t:hl.boots}} <span class="fold-sum" id="boots-sum"></span></button></h2>
+  <div class="fold-body hidden" id="boots-wrap"><div class="tbl"><table><thead><tr><th>{{t:hl.col_boot_t}}</th><th>{{t:hl.col_version}}</th><th>{{t:col.type}}</th><th>{{t:hl.col_clean}}</th></tr></thead><tbody id="boot-body"></tbody></table></div></div>
+</section>
+<div class="foot">lanscan-web {{VERSION}}</div>
+</body>
+</html>

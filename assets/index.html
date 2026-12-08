@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{CSRF}}">
+<title>{{t:app.title}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/i18n.js?lang={{LANG}}&amp;v={{VERSION}}" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body data-page="index" data-dev="{{DEV}}" data-lang="{{LANG}}">
+<div class="topbar">
+  <h1>🛰 {{t:app.title}}</h1>
+  <div>
+    <button class="btn" id="scan-btn" type="button">{{t:idx.scan_now}}</button>
+    <a class="btn gray" href="/health">{{t:nav.health}}</a>
+    <a class="btn gray" href="/settings">{{t:nav.settings}}</a>
+    {{LANGSEL}}
+    <button class="btn gray" id="logout" type="button">{{t:nav.logout}}</button>
+  </div>
+</div>
+<div class="sub" id="sub">{{t:common.loading}}</div>
+<div class="banner dev hidden" id="bn-dev">{{t:idx.dev_banner}}　<button class="btn sm gray" id="mock-next" type="button">{{t:idx.mock_next}}</button> <span id="mock-name" class="hint"></span></div>
+<div class="banner bad hidden" id="bn-ro"></div>
+<div class="banner hidden" id="bn-time">{{t:idx.time_banner}}</div>
+<div class="banner hidden" id="bn-degrade"></div>
+<div class="banner bad hidden" id="bn-err"></div>
+<div class="banner hidden" id="bn-passive"></div>
+<div class="banner bad hidden" id="bn-down"></div>
+
+<div class="cards">
+  <div class="card"><div class="num green" id="c-online">-</div><div class="lbl">{{t:idx.card_online}}</div></div>
+  <div class="card click" id="card-base" role="button" tabindex="0" aria-haspopup="dialog" title="{{t:idx.card_base_tip}}"><div class="num blue" id="c-base">-</div><div class="lbl">{{t:idx.card_base}} ›</div></div>
+  <div class="card click" id="card-out" role="button" tabindex="0" aria-haspopup="dialog" title="{{t:idx.card_out_tip}}"><div class="num yellow"><span id="c-out">-</span><span class="num-sub" id="c-out-on"></span></div><div class="lbl">{{t:idx.card_out}} ›</div></div>
+  <div class="card click" id="card-alert" role="button" tabindex="0" title="{{t:idx.card_alert_tip}}"><div class="num red" id="c-alert">-</div><div class="lbl">{{t:idx.card_alert}} ›</div></div>
+</div>
+
+<!-- 0.3.5 (F15.1): the banners and cards above stay; everything else is one tab each. 0.3.6 (F18.1): the online chart tab is first and the default -->
+<div class="mtabs" id="m-tabs" role="tablist" aria-label="{{t:idx.tabs_label}}">
+  <button class="mtab" type="button" role="tab" id="mt-series" data-tab="series" aria-controls="mp-series" aria-selected="true">{{t:idx.tab_series}}</button>
+  <button class="mtab" type="button" role="tab" id="mt-devices" data-tab="devices" aria-controls="mp-devices" aria-selected="false" tabindex="-1">{{t:idx.tab_devices}}</button>
+  <button class="mtab" type="button" role="tab" id="mt-alerts" data-tab="alerts" aria-controls="mp-alerts" aria-selected="false" tabindex="-1">{{t:idx.tab_alerts}} <span class="mt-badge hidden" id="mt-alert-n"></span></button>
+  <button class="mtab" type="button" role="tab" id="mt-metrics" data-tab="metrics" aria-controls="mp-metrics" aria-selected="false" tabindex="-1">{{t:idx.tab_metrics}}</button>
+  <button class="mtab" type="button" role="tab" id="mt-history" data-tab="history" aria-controls="mp-history" aria-selected="false" tabindex="-1">{{t:idx.tab_history}}</button>
+</div>
+
+<section class="mpane" role="tabpanel" id="mp-series" data-tab="series" aria-labelledby="mt-series">
+  <div class="hint pane-hint">{{t:idx.series_hint}}</div>
+  <div class="chart-ctl" id="ctl-series">
+    <button class="range" data-h="1" type="button">{{t:range.h1}}</button>
+    <button class="range" data-h="6" type="button">{{t:range.h6}}</button>
+    <button class="range active" data-h="24" type="button">{{t:range.h24}}</button>
+    <button class="range" data-h="72" type="button">{{t:range.d3}}</button>
+    <span class="hint">{{t:range.custom}}</span><input type="datetime-local" class="from" aria-label="{{t:range.from}}"><span class="hint">{{t:range.to}}</span><input type="datetime-local" class="to" aria-label="{{t:range.until}}">
+    <button class="range apply" type="button">{{t:range.apply}}</button>
+    <label class="mk-toggle"><input type="checkbox" id="mk-on"> {{t:idx.mk_on}}</label>
+    <label class="mk-toggle"><input type="checkbox" id="mk-user"> {{t:idx.mk_user}}</label>
+  </div>
+  <div class="mk-legend hint" id="mk-legend"><span class="mk-l chg">◆</span> {{t:idx.mk_chg}}　<span class="mk-l crit">▲</span> {{t:idx.mk_crit}}　<span class="mk-l warn">▲</span> {{t:lv.warn}}　<span class="mk-l down">●</span> {{t:state.key_down}}　<span class="mk-l ok">●</span> {{t:idx.mk_ok}}　<span class="mk-l usr">◇</span> {{t:idx.mk_usr}}</div>
+  <div class="chart-wrap"><canvas id="chart"></canvas><div id="cursor" class="cursor hidden" aria-hidden="true"><span id="cursor-t"></span></div><div id="tip" class="hidden"></div></div>
+  <div class="nodata hidden" id="series-empty">{{t:idx.series_empty}}</div>
+  <div class="hint hidden" id="mk-trunc">{{t:idx.mk_trunc}}</div>
+  <div class="fold" id="fold-events">
+    <button class="fold-head" type="button" aria-expanded="false" aria-controls="events-body"><span class="fold-arrow" aria-hidden="true">▸</span> {{t:idx.events}} <span class="fold-sum" id="events-sum"></span></button>
+    <div class="fold-body hidden" id="events-body"></div>
+  </div>
+</section>
+
+<section class="mpane hidden" role="tabpanel" id="mp-devices" data-tab="devices" aria-labelledby="mt-devices">
+  <div class="hint pane-hint" id="dev-count"></div>
+  <div class="filters" id="filters">
+    <select id="f-status" aria-label="{{t:idx.f_status}}">
+      <option value="">{{t:idx.f_status_all}}</option><option value="online">{{t:state.online}}</option><option value="offline">{{t:state.offline}}</option>
+      <option value="base">{{t:idx.f_base}}</option><option value="new">{{t:idx.f_new}}</option><option value="down">{{t:state.key_down}}</option><option value="key">{{t:idx.f_key}}</option><option value="archived">{{t:state.archived}}</option>
+    </select>
+    <select id="f-type" aria-label="{{t:idx.f_type}}"><option value="">{{t:idx.f_type_all}}</option></select>
+    <select id="f-group" aria-label="{{t:idx.f_group}}"><option value="">{{t:idx.f_group_all}}</option></select>
+    <select id="f-owner" aria-label="{{t:idx.f_owner}}"><option value="">{{t:idx.f_owner_all}}</option></select>
+    <input type="search" id="f-q" placeholder="{{t:idx.f_q}}" aria-label="{{t:common.search}}">
+    <button class="btn sm gray" id="f-reset" type="button">{{t:idx.f_reset}}</button>
+  </div>
+  <div class="tbl"><table class="devlist">
+    <thead><tr>
+      <th data-sort="type" tabindex="0">{{t:col.type}}</th><th data-sort="name" tabindex="0">{{t:col.name}}</th><th data-sort="ip" tabindex="0">IP</th>
+      <th data-sort="mac" tabindex="0">MAC</th><th data-sort="vendor" tabindex="0">{{t:col.vendor}}</th><th data-sort="today" tabindex="0">{{t:col.today}}</th><th data-sort="state" tabindex="0">{{t:col.state}}</th>
+    </tr></thead>
+    <tbody id="devtable"></tbody>
+  </table></div>
+  <div class="hint">{{t:idx.dev_hint}}</div>
+</section>
+
+<section class="mpane hidden" role="tabpanel" id="mp-alerts" data-tab="alerts" aria-labelledby="mt-alerts">
+  <div class="hint pane-hint" id="alerts-sum"></div>
+  <div id="alerts-wrap">
+    <div class="filters al-filters" id="al-filters">
+      <span class="al-lv" role="group" aria-label="{{t:idx.al_level}}"><button class="range active" type="button" data-lv="crit" aria-pressed="true">{{t:lv.crit}}</button><button class="range active" type="button" data-lv="warn" aria-pressed="true">{{t:lv.warn}}</button><button class="range active" type="button" data-lv="info" aria-pressed="true">{{t:lv.info}}</button></span>
+      <select id="al-status" aria-label="{{t:idx.al_status}}"><option value="open">{{t:astatus.open}}</option><option value="done">{{t:astatus.done}}</option><option value="">{{t:idx.al_status_all}}</option></select>
+      <select id="al-type" aria-label="{{t:idx.al_type}}"><option value="">{{t:idx.f_type_all}}</option></select>
+      <input type="search" id="al-q" maxlength="64" placeholder="{{t:idx.al_q}}" aria-label="{{t:idx.al_q_label}}">
+      <button class="btn sm gray" id="al-reset" type="button">{{t:idx.al_reset}}</button>
+    </div>
+    <div class="filters al-filters">
+      <span class="al-rg" role="group" aria-label="{{t:idx.al_range}}"><button class="range" type="button" data-r="24">{{t:range.h24}}</button><button class="range" type="button" data-r="168">{{t:range.d7}}</button><button class="range" type="button" data-r="720">{{t:range.d30}}</button><button class="range active" type="button" data-r="0">{{t:range.all}}</button></span>
+      <span class="hint">{{t:range.custom}}</span><input type="datetime-local" id="al-from" aria-label="{{t:range.from}}"><span class="hint">{{t:range.to}}</span><input type="datetime-local" id="al-to" aria-label="{{t:range.until}}"><button class="range" id="al-apply" type="button">{{t:range.apply}}</button>
+      <span class="al-acts"><button class="btn sm gray" id="al-export" type="button">{{t:idx.al_export}}</button><button class="btn sm red" id="al-clear" type="button">{{t:idx.al_clear}}</button></span>
+    </div>
+    <div class="hint" id="al-info">{{t:idx.al_info}}</div>
+    <div id="alerts"></div>
+    <button class="btn sm gray hidden" id="al-more" type="button">{{t:idx.al_more}}</button>
+  </div>
+</section>
+
+<section class="mpane hidden" role="tabpanel" id="mp-metrics" data-tab="metrics" aria-labelledby="mt-metrics">
+  <div class="chart-ctl" id="ctl-metrics">
+    <button class="range" data-h="1" type="button">{{t:range.h1}}</button>
+    <button class="range" data-h="6" type="button">{{t:range.h6}}</button>
+    <button class="range active" data-h="24" type="button">{{t:range.h24}}</button>
+    <button class="range" data-h="72" type="button">{{t:range.d3}}</button>
+    <span class="hint">{{t:range.custom}}</span><input type="datetime-local" class="from" aria-label="{{t:range.from}}"><span class="hint">{{t:range.to}}</span><input type="datetime-local" class="to" aria-label="{{t:range.until}}">
+    <button class="range apply" type="button">{{t:range.apply}}</button>
+  </div>
+  <div class="mgrid">
+    <div class="mcell"><div class="cap">🔥 {{t:idx.m_cpu}} <span class="hint">{{t:idx.m_now}}</span> <b id="cpu-now" class="red">-</b></div><canvas class="mchart" id="chart-cpu"></canvas></div>
+    <div class="mcell"><div class="cap">🧠 {{t:idx.m_mem}} <span class="hint">{{t:idx.m_now}}</span> <b id="mem-now" class="yellow">-</b></div><canvas class="mchart" id="chart-mem"></canvas></div>
+    <div class="mcell"><div class="cap">🌐 {{t:idx.m_net}} <span class="hint">{{t:idx.m_rx}}</span> <b id="rx-now" class="green">-</b> <span class="hint">{{t:idx.m_tx}}</span> <b id="tx-now" class="blue">-</b></div><canvas class="mchart" id="chart-net"></canvas></div>
+  </div>
+</section>
+
+<section class="mpane hidden" role="tabpanel" id="mp-history" data-tab="history" aria-labelledby="mt-history">
+  <div class="hint pane-hint" id="history-sum"></div>
+  <div id="history-wrap"><div id="history"></div></div>
+</section>
+
+<div class="drawer-bg hidden" id="bl-bg"></div>
+<div class="modal hidden" id="bl-modal" role="dialog" aria-modal="true" aria-labelledby="bl-title" tabindex="-1">
+  <div class="dr-head"><h2 id="bl-title">{{t:idx.card_base}}</h2><button class="btn sm gray" id="bl-close" type="button" aria-label="{{t:common.close}}">✕ {{t:common.close}}</button></div>
+  <div class="bl-bar">
+    <button class="btn" id="bl-act" type="button" disabled></button>
+    <span class="hint" id="bl-hint"></span>
+  </div>
+  <div class="tbl"><table class="devlist bl-list">
+    <thead><tr><th class="ck"><input type="checkbox" id="bl-all" aria-label="{{t:common.select_all}}"></th><th>{{t:col.type}}</th><th>{{t:col.name}}</th><th class="m-hide">IP</th><th class="m-hide">MAC</th><th class="m-hide">{{t:col.vendor}}</th><th>{{t:col.state}}</th><th class="m-hide" id="bl-tcol">{{t:col.last_seen}}</th><th>{{t:col.action}}</th></tr></thead>
+    <tbody id="bl-body"></tbody>
+  </table></div>
+</div>
+<div class="drawer-bg hidden" id="drawer-bg"></div>
+<aside class="drawer hidden" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" tabindex="-1">
+  <div class="dr-head"><h2 id="dr-title">{{t:dr.title}}</h2><button class="btn sm gray" id="dr-close" type="button" aria-label="{{t:common.close}}">✕ {{t:common.close}}</button></div>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="info" role="tab" type="button">{{t:dr.tab_info}}</button>
+    <button class="tab" data-tab="sessions" role="tab" type="button">{{t:dr.tab_sessions}}</button>
+    <button class="tab" data-tab="changes" role="tab" type="button">{{t:dr.tab_changes}}</button>
+    <button class="tab" data-tab="ops" role="tab" type="button">{{t:dr.tab_ops}}</button>
+  </div>
+  <div class="tabpane" data-pane="info">
+    <div class="kv" id="dr-facts"></div>
+    <div class="row"><label for="e-name">{{t:field.name}}</label><input type="text" id="e-name" maxlength="32"><span class="err" data-derr="name"></span></div>
+    <div class="row"><label for="e-type">{{t:field.type}}</label><select id="e-type"></select><span class="hint" id="e-type-hint"></span><span class="err" data-derr="type"></span></div>
+    <div class="row"><label for="e-owner">{{t:field.owner}}</label><input type="text" id="e-owner" maxlength="32" list="dl-owner"><datalist id="dl-owner"></datalist></div>
+    <div class="row"><label for="e-group">{{t:field.group}}</label><input type="text" id="e-group" maxlength="32" list="dl-group" placeholder="{{t:dr.group_ph}}"><datalist id="dl-group"></datalist></div>
+    <div class="row"><label for="e-location">{{t:field.location}}</label><input type="text" id="e-location" maxlength="32"></div>
+    <div class="row"><label for="e-vendor">{{t:dr.vendor_override}}</label><input type="text" id="e-vendor" maxlength="64" placeholder="{{t:dr.vendor_ph}}"></div>
+    <div class="row"><label>{{t:field.key}}</label><label class="switch"><input type="checkbox" id="e-key"><span class="slider"></span></label><span class="hint">{{t:dr.key_hint}}</span></div>
+    <div class="row"><span class="lab"></span><span class="hint" id="e-key-hint"></span></div>
+    <div class="row"><span class="lab"></span><button class="btn" id="e-save" type="button">{{t:dr.save}}</button></div>
+  </div>
+  <div class="tabpane hidden" data-pane="sessions"><div class="hint" id="dr-sess-sum"></div><div id="dr-sessions"></div></div>
+  <div class="tabpane hidden" data-pane="changes"><div id="dr-changes"></div></div>
+  <div class="tabpane hidden" data-pane="ops">
+    <div class="row"><button class="btn gray" id="op-baseline" type="button">{{t:dr.op_baseline}}</button><span class="hint">{{t:dr.op_baseline_hint}}</span></div>
+    <div class="row"><button class="btn gray" id="op-ignore" type="button">{{t:dr.op_ignore}}</button><span class="hint">{{t:dr.op_ignore_hint}}</span></div>
+    <div class="row"><button class="btn gray" id="op-archive" type="button">{{t:dr.op_archive}}</button><span class="hint">{{t:dr.op_archive_hint}}</span></div>
+    <div class="row"><button class="btn red" id="op-delete" type="button">{{t:dr.op_delete}}</button><span class="hint">{{t:dr.op_delete_hint}}</span></div>
+  </div>
+</aside>
+<div class="foot">lanscan-web {{VERSION}}</div>
+</body>
+</html>

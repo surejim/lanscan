@@ -1,0 +1,29 @@
+[package]
+name = "lanscan-web"
+version = "0.3.7"
+edition = "2021"
+rust-version = "1.89"
+description = "A small LAN monitor in a single static binary: scheduled scans, device registry, alerts, web UI and push (written for the E900V20D set-top box, runs on any Linux)"
+license = "MIT"
+repository = "https://github.com/surejim/lanscan"
+readme = "README.md"
+keywords = ["lan", "network-monitor", "arp", "nmap", "set-top-box"]
+categories = ["network-programming", "command-line-utilities"]
+# an application, not a library for crates.io
+publish = false
+
+[dependencies]
+# Pure-Rust crypto (no C compiler needed; cross-compiles to armv7-unknown-linux-musleabi)
+sha2 = "0.11"
+hmac = "0.13"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+getrandom = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,9 @@
+# build output
+/target/
+
+# test leftovers
+/tests/__pycache__/
+/tests/*_results.json
+
+# local data directories used for trying the program
+/devdata/

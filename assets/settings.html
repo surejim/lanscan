@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{CSRF}}">
+<title>{{t:st.page_title}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/i18n.js?lang={{LANG}}&amp;v={{VERSION}}" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body class="narrow" data-page="settings" data-dev="{{DEV}}" data-lang="{{LANG}}">
+<div class="topbar">
+  <h1>{{t:st.h1}}</h1>
+  <div>
+    <button class="btn gray" id="logout" type="button">{{t:nav.logout_long}}</button>
+    <a class="btn gray" href="/health">{{t:nav.health}}</a>
+    <a class="btn gray" href="/" id="back">{{t:nav.back_home}}</a>
+    {{LANGSEL}}
+  </div>
+</div>
+<div class="sub" id="sub"></div>
+<div class="force hidden" id="force">{{t:st.force}}</div>
+
+<!-- 0.3.4 (F14.2): one tab per group; the save bar below saves every tab at once -->
+<div class="st-layout">
+<div class="st-tabs" id="st-tabs" role="tablist" aria-label="{{t:st.tabs_label}}" aria-orientation="vertical">
+  <button class="st-tab" type="button" role="tab" id="tab-alerts" data-tab="alerts" aria-controls="pane-alerts" aria-selected="true">{{t:st.tab_alerts}}</button>
+  <button class="st-tab" type="button" role="tab" id="tab-push" data-tab="push" aria-controls="pane-push" aria-selected="false" tabindex="-1">{{t:st.tab_push}}</button>
+  <button class="st-tab" type="button" role="tab" id="tab-devices" data-tab="devices" aria-controls="pane-devices" aria-selected="false" tabindex="-1">{{t:st.tab_devices}}</button>
+  <button class="st-tab" type="button" role="tab" id="tab-health" data-tab="health" aria-controls="pane-health" aria-selected="false" tabindex="-1">{{t:st.tab_health}}</button>
+  <button class="st-tab" type="button" role="tab" id="tab-security" data-tab="security" aria-controls="pane-security" aria-selected="false" tabindex="-1">{{t:st.tab_security}}</button>
+</div>
+<div class="st-panes">
+
+<div class="st-pane" role="tabpanel" id="pane-alerts" data-tab="alerts" aria-labelledby="tab-alerts">
+<section id="rules">
+  <h2>{{t:st.rules}}</h2>
+  <div class="row"><label>{{t:st.rule_new}}</label><label class="switch"><input type="checkbox" data-k="rule_new"><span class="slider"></span></label><span class="hint">{{t:st.rule_new_hint}}</span></div>
+  <div class="row"><label>{{t:st.rule_macchg}}</label><label class="switch"><input type="checkbox" data-k="rule_macchg"><span class="slider"></span></label><span class="hint">{{t:st.rule_macchg_hint}}</span></div>
+  <div class="row"><label>{{t:st.rule_gateway}}</label><label class="switch"><input type="checkbox" data-k="rule_gateway"><span class="slider"></span></label><span class="hint">{{t:st.rule_gateway_hint}}</span></div>
+  <div class="row"><label>{{t:st.rule_offline}}</label><label class="switch"><input type="checkbox" data-k="rule_offline"><span class="slider"></span></label>
+    <span class="hint">{{t:st.offline_pre}}</span><input type="number" class="short" min="1" max="10" data-k="offline_n" aria-label="{{t:st.offline_n}}"><span class="hint">{{t:st.offline_post}}</span><span class="err" data-err="offline_n"></span></div>
+  <div class="row"><label for="down_grace_min">{{t:st.down_grace}}</label><input type="number" class="short" id="down_grace_min" min="1" max="1440" data-k="down_grace_min"><span class="hint">{{t:st.down_grace_hint}}</span><span class="err" data-err="down_grace_min"></span></div>
+  <div class="row"><label>{{t:st.scan_detect}}</label><label class="switch"><input type="checkbox" data-k="scan_detect"><span class="slider"></span></label>
+    <span class="hint">{{t:st.scan_detect_pre}}</span><input type="number" class="short" id="scan_detect_ips" min="5" max="1000" data-k="scan_detect_ips" aria-label="{{t:st.scan_detect_ips}}"><span class="hint">{{t:st.scan_detect_hint}}</span><span class="err" data-err="scan_detect_ips"></span></div>
+  <div class="row"><span class="lab"></span><span class="hint" id="scandet-state"></span></div>
+  <div class="row"><label>{{t:st.dedupe}}</label><input type="number" class="short" min="5" max="1440" data-k="dedupe_min" aria-label="{{t:st.dedupe}}"><span class="hint">{{t:st.dedupe_hint}}</span><span class="err" data-err="dedupe_min"></span></div>
+  <div class="row"><label>{{t:st.ignore}}</label><div id="ign"></div></div>
+  <div class="row"><span class="lab"></span><input type="text" id="ign-in" placeholder="{{t:st.ignore_ph}}" aria-label="{{t:st.ignore_add}}"><span class="err" data-err="ignore"></span></div>
+</section>
+
+<section id="scan">
+  <h2>{{t:st.scan}}</h2>
+  <div class="row"><label for="interval_min">{{t:st.interval}}</label>
+    <select id="interval_min" data-k="interval_min"><option value="10">{{t:st.min10}}</option><option value="30">{{t:st.min30}}</option><option value="60">{{t:st.min60}}</option><option value="120">{{t:st.min120}}</option></select></div>
+  <div class="row"><label for="cidr">{{t:st.cidr}}</label><input type="text" id="cidr" data-k="cidr"><span class="hint">{{t:st.cidr_hint}}</span><span class="err" data-err="cidr"></span></div>
+  <div class="row"><label for="gateway_ip">{{t:st.gateway_ip}}</label><input type="text" id="gateway_ip" data-k="gateway_ip"><span class="err" data-err="gateway_ip"></span></div>
+</section>
+</div>
+
+<div class="st-pane hidden" role="tabpanel" id="pane-push" data-tab="push" aria-labelledby="tab-push">
+<section id="push">
+  <h2>{{t:st.push}} <span class="hint" id="push-mode"></span></h2>
+  <div class="row"><label>{{t:st.push_enabled}}</label><label class="switch"><input type="checkbox" data-k="push_enabled"><span class="slider"></span></label></div>
+  <div class="row"><label for="push_channel">{{t:st.push_channel}}</label>
+    <select id="push_channel" data-k="push_channel">
+      <option value="wecom">{{t:st.ch_wecom}}</option><option value="serverchan">{{t:st.ch_serverchan}}</option><option value="pushplus">{{t:st.ch_pushplus}}</option>
+      <option value="wxpusher">{{t:st.ch_wxpusher}}</option><option value="feishu">{{t:st.ch_feishu}}</option><option value="bark">{{t:st.ch_bark}}</option><option value="custom">{{t:st.ch_custom}}</option>
+    </select></div>
+  <div class="row"><label for="push_url">Webhook URL</label><input type="text" class="wide" id="push_url" data-k="push_url" autocomplete="off"><span class="err" data-err="push_url"></span></div>
+  <div class="row"><span class="lab"></span><span class="hint">{{t:st.push_url_hint}}</span></div>
+  <div class="row hidden" id="tpl-row"><label for="push_template">{{t:st.push_template}}</label><textarea id="push_template" data-k="push_template" placeholder='{"title":"{title}","body":"{body}"}'></textarea><span class="err" data-err="push_template"></span></div>
+  <div class="row"><label>{{t:st.push_mask}}</label><label class="switch"><input type="checkbox" data-k="push_mask" id="push_mask"><span class="slider"></span></label><span class="hint">{{t:st.push_mask_hint}}</span></div>
+  <div class="row"><label for="public_base_url">{{t:st.base_url}}</label><input type="text" class="wide" id="public_base_url" data-k="public_base_url" placeholder="{{t:st.base_url_ph}}"><span class="err" data-err="public_base_url"></span></div>
+  <div class="row"><label>{{t:st.preview}}</label><div class="preview" id="preview"></div></div>
+  <div class="row"><button class="btn" id="push-test" type="button">{{t:st.push_test}}</button><span class="hint">{{t:st.push_test_hint}}</span></div>
+</section>
+</div>
+
+<div class="st-pane hidden" role="tabpanel" id="pane-devices" data-tab="devices" aria-labelledby="tab-devices">
+<section id="baseline">
+  <h2>{{t:st.baseline}}</h2>
+  <div class="row">
+    <button class="btn" id="bl-merge" type="button"></button>
+    <button class="btn red" id="bl-reset" type="button">{{t:st.bl_reset}}</button>
+  </div>
+  <div class="row"><span class="hint" id="bl-info"></span></div>
+</section>
+
+<section id="devices2">
+  <h2>{{t:st.devices2}}</h2>
+  <div class="row"><label>{{t:st.passive}}</label><label class="switch"><input type="checkbox" data-k="passive_enabled"><span class="slider"></span></label>
+    <span class="hint">{{t:st.passive_iface}}</span><input type="text" class="short" id="passive_iface" data-k="passive_iface" aria-label="{{t:st.passive_iface_label}}"><span class="hint">{{t:st.passive_hint}}</span><span class="err" data-err="passive_iface"></span></div>
+  <div class="row"><span class="lab"></span><span class="hint" id="passive-state"></span></div>
+  <div class="row"><label for="type_rules">{{t:st.type_rules}}</label><textarea id="type_rules" data-k="type_rules" placeholder="{{t:st.type_rules_ph}}"></textarea><span class="err" data-err="type_rules"></span></div>
+  <div class="row"><span class="lab"></span><span class="hint">{{t:st.type_rules_hint}}</span></div>
+</section>
+
+<section id="notes">
+  <h2>{{t:st.notes}} <span class="hint">{{t:st.notes_hint}}</span></h2>
+  <div class="tbl"><table>
+    <thead><tr><th>MAC</th><th>{{t:st.col_last_ip}}</th><th>{{t:col.vendor}}</th><th>{{t:st.col_note}}</th></tr></thead>
+    <tbody id="notes-body"></tbody>
+  </table></div>
+  <div class="row hidden" id="unmapped"><span class="hint"></span></div>
+</section>
+</div>
+
+<div class="st-pane hidden" role="tabpanel" id="pane-health" data-tab="health" aria-labelledby="tab-health">
+<section id="health2">
+  <h2>{{t:st.health}}</h2>
+  <div class="row"><label for="health_services">{{t:st.health_services}}</label><input type="text" class="wide" id="health_services" data-k="health_services"><span class="err" data-err="health_services"></span></div>
+  <div class="row"><span class="lab"></span><span class="hint">{{t:st.health_services_hint}}</span></div>
+  <div class="row"><label for="health_disk_pct">{{t:st.health_disk}}</label><input type="number" class="short" id="health_disk_pct" min="50" max="99" data-k="health_disk_pct"><span class="hint">%</span><span class="err" data-err="health_disk_pct"></span></div>
+  <div class="row"><label for="health_cpu_pct">{{t:st.health_cpu}}</label><input type="number" class="short" id="health_cpu_pct" min="50" max="100" data-k="health_cpu_pct"><span class="hint">{{t:st.health_cpu_hint}}</span><span class="err" data-err="health_cpu_pct"></span></div>
+</section>
+</div>
+
+<div class="st-pane hidden" role="tabpanel" id="pane-security" data-tab="security" aria-labelledby="tab-security">
+<section id="password">
+  <h2>{{t:st.password}}</h2>
+  <div class="row"><label for="pw-old">{{t:st.pw_old}}</label><input type="password" id="pw-old" autocomplete="current-password"></div>
+  <div class="row"><label for="pw-new">{{t:st.pw_new}}</label><input type="password" id="pw-new" autocomplete="new-password" placeholder="{{t:st.pw_new_ph}}"></div>
+  <div class="row"><label for="pw-cfm">{{t:st.pw_cfm}}</label><input type="password" id="pw-cfm" autocomplete="new-password"><button class="btn" id="pw-btn" type="button">{{t:st.pw_btn}}</button><span class="err" id="pw-err"></span></div>
+  <div class="row"><span class="hint">{{t:st.pw_hint}}</span></div>
+</section>
+
+<section id="access">
+  <h2>{{t:st.access}}</h2>
+  <div class="row"><label for="listen">{{t:st.listen}}</label><input type="text" id="listen" data-k="listen"><span class="hint">{{t:st.listen_hint}}</span><span class="err" data-err="listen"></span></div>
+  <div class="row"><span class="lab"></span><span class="hint">{{t:st.fw_hint}}</span></div>
+  <div class="row"><label>{{t:st.auto_hosts}}</label><div id="auto-hosts"></div></div>
+  <div class="row"><label for="allowed_hosts">{{t:st.allowed_hosts}}</label><input type="text" class="wide" id="allowed_hosts" data-k="allowed_hosts" placeholder="{{t:st.allowed_hosts_ph}}"><span class="err" data-err="allowed_hosts"></span></div>
+  <div class="row"><label for="trusted_origins">{{t:st.trusted_origins}}</label><input type="text" class="wide" id="trusted_origins" data-k="trusted_origins" placeholder="{{t:st.trusted_origins_ph}}"><span class="err" data-err="trusted_origins"></span></div>
+  <div class="row"><label>{{t:st.behind_https}}</label><label class="switch"><input type="checkbox" data-k="behind_https"><span class="slider"></span></label><span class="hint">{{t:st.behind_https_hint}}</span></div>
+</section>
+
+<section id="audit" class="fold">
+  <h2><button class="fold-head" type="button" aria-expanded="false" aria-controls="audit-wrap"><span class="fold-arrow" aria-hidden="true">▸</span> {{t:st.audit}} <span class="fold-sum" id="audit-sum"></span></button></h2>
+  <div class="fold-body hidden" id="audit-wrap"><div class="tbl"><table><thead><tr><th>{{t:col.time}}</th><th>{{t:st.col_src_ip}}</th><th>{{t:col.action}}</th><th>{{t:hl.col_detail}}</th></tr></thead><tbody id="audit-body"></tbody></table></div></div>
+</section>
+</div>
+
+</div>
+</div>
+
+<div class="savebar">
+  <span class="hint" id="st-dirty">{{t:st.save_hint}}</span>
+  <button class="btn" id="save" type="button">{{t:st.save}}</button>
+</div>
+<div class="foot">lanscan-web {{VERSION}}</div>
+</body>
+</html>

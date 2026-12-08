@@ -1,0 +1,20 @@
+# Nmap 7.993 scan initiated Fri Nov 13 21:02:52 2026 as: /data/local/nmap/usr/bin/nmap --datadir /data/local/nmap/usr/share/nmap -sn -PR -oN /data/local/security/scan_20261113_210252.txt 192.168.1.0/24
+Nmap scan report for 192.168.1.1
+Host is up (0.0032s latency).
+MAC Address: 00:00:5E:00:53:01 (TP-Link Technologies)
+Nmap scan report for 192.168.1.3
+Host is up (0.0011s latency).
+MAC Address: 00:00:5E:00:53:03 (Unknown)
+Nmap scan report for 192.168.1.4
+Host is up (0.0028s latency).
+MAC Address: 02:00:5E:00:53:04 (Unknown)
+Nmap scan report for 192.168.1.7
+Host is up (0.0041s latency).
+MAC Address: 00:00:5E:00:53:07 (Intel Corporate)
+Nmap scan report for 192.168.1.9
+Host is up (0.0056s latency).
+MAC Address: AA:BB:CC:11:22:33 (Unknown)
+Nmap scan report for 192.168.1.15
+Host is up (0.0067s latency).
+MAC Address: DE:AD:BE:EF:00:01 (Unknown)
+# Nmap done at Fri Nov 13 21:02:55 2026 -- 256 IP addresses (6 hosts up) scanned in 2.84 seconds

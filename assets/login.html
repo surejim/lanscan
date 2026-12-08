@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t:login.page_title}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/i18n.js?lang={{LANG}}&amp;v={{VERSION}}" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body class="center" data-page="login" data-lang="{{LANG}}">
+<div class="login-lang">{{LANGSEL}}</div>
+<div class="login">
+  <div class="logo">🛰</div>
+  <h1>{{t:app.title}}</h1>
+  <div class="msg err hidden" id="m-bad">{{t:login.bad}}</div>
+  <div class="msg lock hidden" id="m-lock">{{t:login.locked}}</div>
+  <div class="msg err hidden" id="m-csrf"></div>
+  <form id="f" method="post" action="/login">
+    <input type="hidden" name="csrf" id="pre" value="{{PRE}}">
+    <div class="field"><label for="user">{{t:login.user}}</label><input type="text" id="user" name="user" value="admin" autocomplete="username"></div>
+    <div class="field"><label for="pass">{{t:login.pass}}</label><input type="password" id="pass" name="pass" placeholder="{{t:login.pass_ph}}" autocomplete="current-password"></div>
+    <button class="btn" id="btn" type="submit">{{t:login.submit}}</button>
+  </form>
+  <div class="hint">{{t:login.hint}}</div>
+</div>
+<div class="foot">lanscan-web {{VERSION}}</div>
+</body>
+</html>
